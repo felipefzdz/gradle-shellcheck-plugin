@@ -41,6 +41,10 @@ gradlePlugin {
     }
 }
 
+tasks.named<Test>("test") {
+    useJUnitPlatform()
+}
+
 val functionalTestSourceSet = sourceSets.create("functionalTest") { }
 
 configurations[functionalTestSourceSet.implementationConfigurationName].extendsFrom(configurations["testImplementation"])
