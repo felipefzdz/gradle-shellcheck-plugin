@@ -40,11 +40,32 @@ public class Shell {
     }
 
     private static void prepareEnvironment(Logger logger, final Map<String, String> environment) {
-        final String path = environment.get("PATH");
-        final String home = environment.get("HOME");
+        final String path = findValue(environment, "PATH");
+        final String home = findValue(environment, "HOME");
         environment.clear();
-        environment.put("PATH", path);
-        environment.put("HOME", home);
+        if (path != null) {
+            environment.put("PATH", path);
+        }
+        if (home != null) {
+            environment.put("HOME", home);
+        }
         logger.debug("Environment keys after preparing it for isolated Shellcheck execution: " + environment.keySet());
+    }
+
+    // Windows environment variable names are case-insensitive, so "Path" or
+    // "Home" must be found as well as "PATH"/"HOME". Prefer an exact match
+    // (the only form on case-sensitive systems) and fall back to a
+    // case-insensitive match.
+    private static String findValue(Map<String, String> environment, String name) {
+        final String exact = environment.get(name);
+        if (exact != null) {
+            return exact;
+        }
+        for (Map.Entry<String, String> entry : environment.entrySet()) {
+            if (entry.getKey() != null && entry.getKey().equalsIgnoreCase(name)) {
+                return entry.getValue();
+            }
+        }
+        return null;
     }
 }
